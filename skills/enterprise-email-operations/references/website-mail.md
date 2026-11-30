@@ -8,6 +8,30 @@ Keep human correspondence at an approved business mailbox provider, such as the 
 
 Display a readable address and `mailto:sales@example.com`, with a copy option and selectable-text fallback. [Mailto opens a configured email handler](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a); it does not send anything. Clipboard access can fail. Never count a click as a received inquiry.
 
+### Transactional provider selection
+
+Supplement checked **2026-11-30**; this does not redate the rest of this reference. This comparison covers notifications after a website form submission. For inquiries arriving directly at a human mailbox, first assess that mailbox's notifications, rules or supported automation.
+
+Retain an existing sending service if it passes acceptance. All three candidates support API and SMTP sending; choose by the deployed runtime, existing operations, account eligibility, data requirements and expected recipient volume. Alibaba Cloud DirectMail is a separate product from Alibaba Mail human mailboxes.
+
+| Candidate | Evaluate when | Sending-price reference, checked 2026-11-30 | Production and quota conditions |
+|---|---|---|---|
+| Resend | A low-volume website needs a straightforward developer integration. | Free: 3,000 emails/month and 100/day. Pro: USD 20/month including 50,000 emails. | Verify the sending domain; no separate production-approval step. Mainland eligibility, payment and connectivity still need verification. |
+| Amazon SES | The customer already operates AWS and can maintain its regional identities, permissions and delivery-event integration. | À la carte: USD 0.10/1,000 outbound emails. Essentials: USD 0.16/1,000 in the lowest volume tier. | New accounts start in a sandbox per AWS Region; only verified recipients or the mailbox simulator, up to 200 messages/24 hours and 1/second. Request production access for arbitrary recipients. |
+| Alibaba Cloud DirectMail, China site | The customer already uses Alibaba Cloud and prefers domestic procurement and RMB billing. | Pay as you go: CNY 2/1,000 emails. Each main account has 2,000 free emails in total, at most 200 free/day. | Verify the sending domain/address. Initial sending quota is 2,000/day, subject to reputation; buying a resource package does not raise it. |
+
+Prices above are dated base sending references, not total project costs; taxes, application hosting/storage, data transfer and optional features may add charges. Recheck the selected account and plan before purchase.
+
+Sources and billing boundaries:
+
+- **Resend:** [pricing](https://resend.com/pricing), [account quotas](https://resend.com/docs/knowledge-base/account-quotas-and-limits), [production access](https://resend.com/docs/knowledge-base/does-resend-require-production-approval) and [regions/data residency](https://resend.com/docs/dashboard/domains/regions). Multiple To/Cc/Bcc recipients count separately. The free daily limit resets at midnight UTC; rejected over-quota emails are not queued or retried by Resend. Both sent and received emails consume the transactional quota. Sending-region selection does not change US storage of account data, including metadata, logs and API records.
+- **Amazon SES:** [pricing](https://aws.amazon.com/ses/pricing/) and [sandbox/production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html). The current pricing page defaults new accounts and specified inactive account/region combinations to Essentials from July 21, 2026; verify the effective plan instead of assuming the à-la-carte rate. Attachments/data and optional features may add charges. New-customer credits depend on eligibility and expiry; do not promise a permanent free allowance. Sandbox sending to a fixed verified internal recipient can support an initial check; arbitrary visitor receipts require production access. Sender identities still require verification after sandbox removal.
+- **Alibaba Cloud DirectMail:** [product and API/SMTP support](https://www.aliyun.com/product/directmail), [billing](https://help.aliyun.com/zh/direct-mail/billing-methods), [limits](https://help.aliyun.com/zh/direct-mail/product-overview/limits) and [resource-package FAQ](https://help.aliyun.com/zh/direct-mail/resource-package-faqs). Free allowance and sending quota are different limits. Accepted messages are billable even if subsequent delivery fails, except for documented platform-failure exclusions. Resource packages expire after six months and automatically fall through to usage billing when exhausted; low volume may not justify prepayment.
+
+Estimate both daily peaks and monthly recipients: one inquiry notifying three salespeople plus one visitor receipt consumes four sends. At 25 such inquiries, Resend's free daily quota is exhausted. Default to internal notifications; enable visitor receipts only with verified abuse controls. Keep customer data in the inquiry store and send only necessary fields or a summary with an access-controlled record link.
+
+Before implementation, record the chosen service, region, effective plan, quotas, approved spending scope and application sending/retry limits. Test actual server connectivity and recipient folder placement; geography alone is not delivery evidence. Do not automatically upgrade billing or switch providers after ambiguous acceptance. Use each provider's supported authentication, events and retry semantics; Resend-specific headers, webhook verification and deduplication windows below are not portable guarantees. Follow the shared persistence and acceptance requirements regardless of provider.
+
 ### Astro
 
 Inspect `package.json`, the lockfile, adapter and deployed runtime before changing configuration.

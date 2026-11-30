@@ -257,6 +257,24 @@ WordPress 在页脚模板的链接/段落区块写完整邮箱，链接目标填
 
 ## 8. 网站表单通知：给开发者和 Agent 的实施路线
 
+### 网站通知服务怎么选（补充核验：2026-11-30）
+
+本节比较的是**客户提交网站表单后，自动提醒销售**。这类由操作触发的通知称为事务邮件。员工日常收发继续使用企业邮箱；阿里云邮件推送（DirectMail）与阿里邮箱是不同产品。客户直接发到 `sales@` 后的提醒，先评估企业邮箱自身的通知、规则或自动化能力。
+
+已有发信服务能通过验收时优先沿用。需要新选服务时，三家都支持 API 和 SMTP，可按现有环境比较：
+
+| 候选服务 | 适合先评估的情况 | 上线前重点确认 |
+|---|---|---|
+| Resend | 低量网站，希望开发接入简洁 | 免费版同时有日/月额度；无需独立生产审批，但须验证发信域。大陆准入、付款和实际网络仍需核实。[W15](#source-w15) |
+| Amazon SES | 已有 AWS 系统及维护人员 | 沙盒和生产权限按区域管理；固定已验证的内部收件人可先验证流程，给任意访客发回执通常需先解除沙盒。确认实际计费方案。[W16](#source-w16) |
+| 阿里云邮件推送 DirectMail | 已有阿里云环境，重视国内采购及人民币结算 | 免费额度为主账号累计赠送，另有每日免费上限；日发送额度与免费额度分开，购买资源包不会直接提高日额度。[W17](#source-w17) |
+
+完整价格快照、额度和计费边界集中见 [网站发信参考的选型小节](../skills/enterprise-email-operations/references/website-mail.md#transactional-provider-selection)。估算时按收件人数计算：一次询盘提醒三位销售，再给访客发一封回执，按四封预留。确认日峰值和月总量后再选计划；低量场景先比较维护成本，不默认购买资源包或升级付费。
+
+通知仅发送必要字段，或发送摘要及需登录的后台链接。Resend 官方说明，发送地域的选择不改变账号数据存放在美国的安排；其他候选也需核对所选地域及数据要求。三家的实际服务器访问、垃圾/隔离落点和回复路径都需实测，不能按国内外品牌推断送达率。[W15](#source-w15)
+
+以下留底、失败补漏和验收流程适用于三家；8.4 的 Resend 案例供选用该服务时实施，其幂等键和 webhook 验签方式不能直接套到其他服务。本次补充为文档核验，未开户或执行真实发信测试。
+
 ### 8.1 先选可实现的可靠性等级
 
 | 等级 | 能交付什么 | 适用前提 | 不可夸大的地方 |
@@ -496,7 +514,7 @@ Best regards,
 
 ## 14. 官方原始资料与中文阅读指引
 
-以下保留官方/项目维护者原始链接。英文标题后给出中文用途说明；中国运营版只提供中文官方资料时，保留其正确产品文档，不用国际版替代。核验日期为 2026-11-27，实施当天重新确认套餐、账号环境和操作界面。
+以下保留官方/项目维护者原始链接。英文标题后给出中文用途说明；中国运营版只提供中文官方资料时，保留其正确产品文档，不用国际版替代。除单独标注的补充外，核验日期为 2026-11-27；W15–W17 补充核验于 2026-11-30。实施当天重新确认套餐、账号环境和操作界面。
 
 <!-- OFFICIAL-SOURCE-INDEX -->
 
@@ -741,6 +759,37 @@ Best regards,
 - **Chatwoot inboxes / 当前渠道接入**：[https://app.chatwoot.com/hc/user-guide/articles/1677492191-adding-inboxes](https://app.chatwoot.com/hc/user-guide/articles/1677492191-adding-inboxes)
 - **FreeScout LICENSE / 核心许可**：[https://github.com/freescout-help-desk/freescout/blob/dist/LICENSE](https://github.com/freescout-help-desk/freescout/blob/dist/LICENSE)
 - **FreeScout repository / 功能与维护**：[https://github.com/freescout-help-desk/freescout](https://github.com/freescout-help-desk/freescout)
+
+<a id="source-w15"></a>
+
+### W15 · Resend：选型、额度与数据存储
+
+补充核验日期：2026-11-30。价格与完整限制见网站发信参考，实施前按实际账号复核。
+
+- **Pricing / 免费及付费计划**：[https://resend.com/pricing](https://resend.com/pricing)
+- **Account quotas and limits / 日月额度、多人收件及超限处理**：[https://resend.com/docs/knowledge-base/account-quotas-and-limits](https://resend.com/docs/knowledge-base/account-quotas-and-limits)
+- **Does Resend require production approval? / 无独立生产审批**：[https://resend.com/docs/knowledge-base/does-resend-require-production-approval](https://resend.com/docs/knowledge-base/does-resend-require-production-approval)
+- **Choosing a Region / 发送地域与美国数据存储**：[https://resend.com/docs/dashboard/domains/regions](https://resend.com/docs/dashboard/domains/regions)
+
+<a id="source-w16"></a>
+
+### W16 · Amazon SES：计费方案与区域沙盒
+
+补充核验日期：2026-11-30。不要把按项计费单价视为所有新账号的默认价格，或将新账号赠金视为长期免费额度。
+
+- **Amazon SES Pricing / 计划、按项计费及附加费用**：[https://aws.amazon.com/ses/pricing/](https://aws.amazon.com/ses/pricing/)
+- **Request production access / 按区域解除沙盒及已验证收件人限制**：[https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html)
+
+<a id="source-w17"></a>
+
+### W17 · 阿里云邮件推送：计费与发送额度
+
+补充核验日期：2026-11-30。采用中国站资料，不用阿里邮箱或国际站价格替代。
+
+- **DirectMail 产品介绍 / 事务通知及 API、SMTP 接入**：[https://www.aliyun.com/product/directmail](https://www.aliyun.com/product/directmail)
+- **计费方式 / 按量、累计免费额度及资源包有效期**：[https://help.aliyun.com/zh/direct-mail/billing-methods](https://help.aliyun.com/zh/direct-mail/billing-methods)
+- **产品和业务限制 / 日月发送额度及免费日上限**：[https://help.aliyun.com/zh/direct-mail/product-overview/limits](https://help.aliyun.com/zh/direct-mail/product-overview/limits)
+- **资源包 FAQ / 购买不提高日额度及用尽后按量计费**：[https://help.aliyun.com/zh/direct-mail/resource-package-faqs](https://help.aliyun.com/zh/direct-mail/resource-package-faqs)
 
 <a id="source-o01"></a>
 
